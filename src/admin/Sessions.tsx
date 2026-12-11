@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { SessionSummary } from "../api/types";
+import { useTitle } from "../lib/hooks";
 import { ArrowRight, Logo, Spinner, plural } from "../ui/bits";
 import { PART_NAMES, useAdmin } from "./shared";
 
@@ -14,6 +15,7 @@ export default function Sessions() {
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  useTitle("Sessions");
 
   const load = useCallback(() => {
     api<{ sessions: SessionSummary[] }>("/api/admin/sessions").then((found) => setSessions(found.sessions)).catch(() => setSessions([]));

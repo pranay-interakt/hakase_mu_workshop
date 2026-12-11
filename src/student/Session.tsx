@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, ApiError, download, readDraft, readPass, saveDraft, savePass } from "../api/client";
 import type { Course, MeView, PlanResult, Status, Work } from "../api/types";
-import { usePoll } from "../lib/hooks";
+import { usePoll, useTitle } from "../lib/hooks";
 import { ArrowLeft, ArrowRight, Check, Download, Hand, Logo, Ring, Spinner, Stars, fmt } from "../ui/bits";
 import { PollOverlay, QuizOverlay } from "./Overlays";
 import { StepScreen } from "./StepScreen";
@@ -101,6 +101,7 @@ function Room({ me, token, course, work, status, offline, setWork, setStatus, re
   const [stuckBusy, setStuckBusy] = useState(false);
   const [wrapTool, setWrapTool] = useState(false);
   const reachable = (screen: number) => status.reachable.includes(screen);
+  useTitle(part === 0 ? "Lobby" : part >= 5 ? "Wrap-up" : null);
 
   // The screen saved, or the furthest one open before it.
   const open = status.reachable.filter((n) => n <= work.screen);
@@ -141,6 +142,7 @@ function Room({ me, token, course, work, status, offline, setWork, setStatus, re
   };
 
   const step = course.steps.find((one) => one.n === screen);
+  useTitle(part >= 1 && part <= 4 ? (screen === TOOL ? "Your PK tool" : step ? `Step ${step.n} · ${step.title}` : null) : null);
   const stepDone = step ? status.done.includes(step.n) : false;
   const next = screen + 1;
   const nextStep = course.steps.find((one) => one.n === next);

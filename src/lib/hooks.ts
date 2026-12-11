@@ -76,3 +76,10 @@ export function minutesSince(then: number | null | undefined, now: number): stri
   const minutes = Math.max(0, Math.floor((now - then) / 60));
   return minutes < 1 ? "just now" : `${minutes} min`;
 }
+
+/** The browser tab's title for a page. */
+export function useTitle(title: string | null | undefined): void {
+  useEffect(() => {
+    if (title) document.title = `${title} · Hakase Workshop`;
+  }, [title]);
+}

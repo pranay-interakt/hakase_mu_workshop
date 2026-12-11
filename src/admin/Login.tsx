@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
+import { useTitle } from "../lib/hooks";
 import { ArrowRight, Logo, Ring, Spinner } from "../ui/bits";
 
 export default function Login() {
@@ -10,6 +11,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  useTitle("Instructor sign-in");
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, readPass, savePass } from "../api/client";
 import type { Joined } from "../api/types";
+import { useTitle } from "../lib/hooks";
 import { ArrowRight, Logo, Ring, Spinner } from "../ui/bits";
 
 const cleanCode = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -19,6 +20,7 @@ export function Join() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ field: "code" | "name" | null; text: string } | null>(null);
   const [taken, setTaken] = useState(false);
+  useTitle("Join");
 
   // Already in this session on this device: carry on.
   useEffect(() => {

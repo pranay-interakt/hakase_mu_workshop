@@ -20,7 +20,7 @@ export default function Projector() {
   const live = usePoll((signal) => api<LiveView>(`/api/admin/sessions/${id}/live`, { signal }), 2000, !!admin);
   const [content, setContent] = useState<ContentView | null>(null);
   useEffect(() => { if (admin) api<ContentView>("/api/admin/content").then(setContent).catch(() => {}); }, [admin]);
-  useEffect(() => { document.title = "Projector · Hakase Workshop"; }, []);
+  useEffect(() => { document.title = "Projector · Hakase Workshop"; }, []);  // the window to share
 
   if (!admin || !live.data || !content) return <div className="proj proj--loading"><Spinner size={28} /></div>;
   const data = live.data;

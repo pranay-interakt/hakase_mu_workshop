@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { ContentView, LiveView, RosterRow } from "../api/types";
-import { usePoll } from "../lib/hooks";
+import { usePoll, useTitle } from "../lib/hooks";
 import { ArrowRight, Check, Download, Lock, Logo, Screen, Spinner, fmt, plural } from "../ui/bits";
 import { useAdmin } from "./shared";
 
@@ -20,6 +20,7 @@ export default function Control() {
   const [content, setContent] = useState<ContentView | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  useTitle(live.data ? `Control room · ${live.data.session.title}` : "Control room");
   useEffect(() => { if (admin) api<ContentView>("/api/admin/content").then(setContent).catch(() => {}); }, [admin]);
 
 
