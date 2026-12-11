@@ -92,7 +92,7 @@ export interface Work {
   plan: Plan;
 }
 
-export interface AnswerView { line: string; output: string; units: string; lesson: string }
+export interface AnswerView { line: string; output: string; display: string; units: string; lesson: string }
 
 export interface Status {
   /** The part that was open when this was worked out. */
@@ -229,6 +229,7 @@ export interface RosterRow {
   name: string;
   volunteer: number;
   step: number;
+  on_step: number;
   done: number[];
   finished: boolean;
   stuck_since: number | null;
@@ -249,19 +250,20 @@ export interface LiveView {
     open_minutes: number | null;
     version: number;
   };
-  counts: { joined: number; online: number; done: number; stuck: number; working: number };
+  counts: { joined: number; online: number; done: number; stuck: number; working: number; built: number };
   shares: { done: number; working: number; stuck: number };
   roster: RosterRow[];
   help: { id: number; name: string; step: number; since: number; waiting: number }[];
   poll: { id: string; counts: number[]; shares: number[]; answered: number; revealed: boolean } | null;
   quizzes: Record<"before" | "after", QuizResults>;
   challenge: { entries: number; board: BoardRow[] };
-  clearances: { rows: { volunteer: number; values: number[]; mid: number }[]; count: number; low: number | null; high: number | null; axis: number };
+  clearances: { rows: { volunteer: number; values: number[]; students: number; mid: number }[]; count: number; low: number | null; high: number | null; axis: number };
   now: number;
 }
 
 export interface ContentView {
   title: string;
+  guide: Record<string, string>;
   parts: { n: number; title: string; poll: string | null; say: string; answers: [string, string][]; steps: { n: number; title: string; fn: string }[] }[];
   polls: Record<string, { part: number; kind: string; question: string; options: string[]; correct: number; explain: string }>;
   quiz: { question: string; options: string[]; correct: number }[];

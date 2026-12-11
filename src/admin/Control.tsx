@@ -88,7 +88,7 @@ export default function Control() {
                 {state === "now" && <span className="rail__open">Open{s.open_minutes === null ? "" : ` · ${s.open_minutes < 1 ? "just now" : `${s.open_minutes} min`}`}</span>}
                 <span className="rail__label">{state === "past" && <span className="dot dot--done" aria-hidden="true" />}{label}</span>
                 {state === "now" && info && info.steps.length > 0 && (
-                  <span className="rail__sub">{info.steps.map((step) => `Step ${step}`).join(" · ")}{info.poll ? " · poll" : ""}</span>
+                  <span className="rail__sub">{info.steps.map((step) => `Step ${step.n}`).join(" · ")}{info.poll ? " · poll first" : ""}</span>
                 )}
               </button>
             );
@@ -117,7 +117,7 @@ export default function Control() {
         </nav>
 
         <section className="control__centre">
-          <Progress data={data} part={part} />
+          <Progress data={data} part={part} guide={content.guide[String(part)]} />
           {part === 0 && (
             <>
               <PollCard pollId="p0" data={data} content={content} busy={busy} act={act} />
@@ -151,10 +151,11 @@ export default function Control() {
   );
 }
 
-function Progress({ data, part }: { data: LiveView; part: number }) {
+function Progress({ data, part, guide }: { data: LiveView; part: number; guide?: string }) {
   const { joined, done, working, stuck } = data.counts;
   const what = part === 0 ? "answered the warm-up" : part === 4 ? "sent a plan" : "done with this part";
-  const headline = !joined ? "Waiting for students to join" : part === 5 ? `${plural(joined, "student")} took part` : `${done} of ${joined} ${what}`;
+  const built = data.counts.built;
+  const headline = !joined ? "Waiting for students to join" : part === 5 ? `${built} of ${joined} built the whole tool` : `${done} of ${joined} ${what}`;
   return (
     <div className="card">
       <div className="progress__head">
@@ -163,6 +164,7 @@ function Progress({ data, part }: { data: LiveView; part: number }) {
           <span className="progress__counts"><b className="good">{done}</b> done · <b>{working}</b> working · <b className="warn">{stuck}</b> stuck</span>
         )}
       </div>
+      {guide && <p className="progress__guide"><b>Now:</b> {guide}</p>}
       {joined > 0 && (
         <div className="stack-bar" aria-hidden="true">
           <span className="stack-bar__done" style={{ width: `${data.shares.done}%` }} />
@@ -311,7 +313,7 @@ function ClassGrid({ data, part, onRemove }: { data: LiveView; part: number; onR
       <ul className="class-grid">
         {data.roster.map((row) => (
           <li key={row.id} className={`class-grid__item ${row.online ? "" : "class-grid__item--off"}`}
-              title={`${row.name} · ${part >= 1 && part <= 4 ? `step ${row.step}, ` : ""}${row.done.length} of 7 done · volunteer ${row.volunteer}${row.online ? "" : " · offline"}`}>
+              title={`${row.name} · ${row.on_step > 7 ? "all 7 steps done" : `on step ${row.on_step}, ${row.done.length} of 7 done`} · volunteer ${row.volunteer}${row.online ? "" : " · offline"}`}>
             <i className={`dot dot--${state(row)} ${row.online ? "" : "dot--hollow"}`} aria-hidden="true" />
             <span className="class-grid__name">{row.name}</span>
             <span className="sr-only">{state(row)}</span>
@@ -335,7 +337,7 @@ function HelpCard({ data, onHelped }: { data: LiveView; onHelped: (id: number) =
       <ul className="help-list">
         {data.help.map((row) => (
           <li key={row.id} className="help-item">
-            <div><b>{row.name}</b><span>Step {row.step || 1} · {row.waiting < 1 ? "just now" : `${row.waiting} min`}</span></div>
+            <div><b>{row.name}</b><span>{row.step > 7 ? "On the tool" : `Step ${row.step}`} · {row.waiting < 1 ? "just now" : `waiting ${row.waiting} min`}</span></div>
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => onHelped(row.id)}>Helped</button>
           </li>
         ))}

@@ -58,7 +58,9 @@ function Workspace({ me, token, offline, refresh, setMe }: {
     const local = Number(readDraft(`${token.slice(0, 12)}:screen`));
     if (local && local !== loaded.work.screen) {
       loaded.work.screen = local;
-      void api("/api/me/screen", { method: "PUT", body: { screen: local }, student: token }).catch(() => {});
+      void api("/api/me/screen", { method: "PUT", body: { screen: local }, student: token })
+        .then(() => saveDraft(`${token.slice(0, 12)}:screen`, null))
+        .catch(() => {});
     }
     setWork(loaded.work);
     setStatus(loaded.status);
@@ -105,9 +107,12 @@ function Room({ me, token, course, work, status, offline, setWork, setStatus, re
   const screen = open.length ? Math.max(...open) : 1;
   const go = (next: number) => {
     setWork((now) => ({ ...now, screen: next }));
+    // Kept on the device only until the API has it.
     saveDraft(`${token.slice(0, 12)}:screen`, String(next));
     window.scrollTo({ top: 0 });
-    void api("/api/me/screen", { method: "PUT", body: { screen: next }, student: token }).catch(() => {});
+    void api("/api/me/screen", { method: "PUT", body: { screen: next }, student: token })
+      .then(() => saveDraft(`${token.slice(0, 12)}:screen`, null))
+      .catch(() => {});
   };
 
   // A new part opens: whoever has finished everything before it moves on,

@@ -85,7 +85,7 @@ export function Ask({ question, answer, token, onStatus, locked, title = "Try it
       {answer && (
         <div className="ask__answer rise" aria-live="polite">
           <p className="ask__answer-label"><Check size={12} /> Your answer</p>
-          <p className="ask__number">{answer.output} <span>{answer.units}</span></p>
+          <p className="ask__number">{answer.display} <span>{answer.units}</span></p>
           <p className="ask__by"><code>{answer.line}</code></p>
           <p className="ask__lesson">{answer.lesson}</p>
         </div>

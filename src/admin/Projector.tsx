@@ -68,7 +68,9 @@ function useQr(sessionId: number, code: string): string | null {
 
 function JoinStage({ data }: { data: LiveView }) {
   const qr = useQr(data.session.id, data.session.code);
-  const names = data.roster.map((row) => row.name.split(" ")[0]);
+  // Newest first, so whoever just joined sees their name appear.
+  const names = data.roster.map((row) => row.name.split(" ")[0]).reverse();
+  const shown = names.slice(0, 30);
   return (
     <div className="proj-join">
       <div className="proj-join__text">
@@ -81,7 +83,7 @@ function JoinStage({ data }: { data: LiveView }) {
         </ol>
         <p className="proj-join__count"><b>{data.counts.joined}</b> {data.counts.joined === 1 ? "person has" : "people have"} joined</p>
         <ul className="proj-join__names" aria-label="Joined">
-          {names.slice(-40).map((name, index) => <li key={`${name}-${index}`} className="pop">{name}</li>)}
+          {shown.map((name, index) => <li key={`${names.length - index}-${name}`} className="pop">{name}</li>)}
         </ul>
       </div>
       <div className="proj-join__qr">
@@ -120,7 +122,7 @@ function PollStage({ data, content }: { data: LiveView; content: ContentView }) 
         })}
       </div>
       <div className="proj__bottom">
-        <span>{revealed ? poll.explain : "Answer on your laptop. The result comes when everyone has voted."}</span>
+        <span>{revealed ? poll.explain : "Answer on your laptop. The result comes up here in a moment."}</span>
         <span><b>{data.poll?.answered ?? 0}</b> of {data.counts.joined} answered</span>
       </div>
     </div>
@@ -192,14 +194,16 @@ function ClearanceChart({ data, content }: { data: LiveView; content: ContentVie
     <div className="proj-cl">
       <p className="proj-cl__lede">Clearance measured by the class, one row per volunteer</p>
       <div className="proj-cl__plot">
-        <span className="proj-cl__avg" style={{ left: x(content.adult.CL) }}><span>published average {content.adult.CL} L/h</span></span>
+        <div className="proj-cl__layer" aria-hidden="true">
+          <span className="proj-cl__avg" style={{ left: x(content.adult.CL) }}><span>published average {content.adult.CL} L/h</span></span>
+        </div>
         {rows.map((row) => (
           <div key={row.volunteer} className="proj-cl__row">
             <span className="proj-cl__label">Volunteer {row.volunteer}</span>
             <span className="proj-cl__line">
               {row.values.map((value, index) => <i key={index} className="proj-cl__dot pop" style={{ left: x(value) }} title={fmt(value)} />)}
             </span>
-            <span className="proj-cl__value">{fmt(row.mid)}</span>
+            <span className="proj-cl__value">{fmt(row.mid)}{row.students > 1 && <small> · {row.students} students</small>}</span>
           </div>
         ))}
         <div className="proj-cl__axis">
@@ -234,17 +238,17 @@ function BoardStage({ data, content }: { data: LiveView; content: ContentView })
     <div className="proj-board">
       <p className="proj__kicker">The challenge · leaderboard</p>
       <h1 className="proj__title">Who kept {content.challenge.name} in range</h1>
-      <ol className="proj-board__list">
+      <ol className="proj-board__list" data-count={data.challenge.board.length}>
         {data.challenge.board.map((row) => (
           <li key={row.id} className={row.rank <= 3 ? "proj-board__top pop" : "pop"}>
             <span className="proj-board__rank">{row.rank}</span>
             <span className="proj-board__name">{row.name}</span>
-            <span className="proj-board__plan">{content.tablets[row.kind].label}, {row.dose} mg every {row.every} h</span>
+            <span className="proj-board__plan">{row.kind === "slow" ? "Slow" : "Quick"} · {row.dose} mg · every {row.every} h</span>
             <span className="proj-board__score">{fmt(row.percent)}%</span>
           </li>
         ))}
       </ol>
-      <p className="proj__bottom"><span>Most time in range wins; then fewer doses a day; then the plan furthest from the edges.</span><span><b>{data.challenge.entries}</b> plans</span></p>
+      <p className="proj__bottom"><span>Ties: fewer doses a day, then furthest from the edges, then sent first.</span><span><b>{data.challenge.entries}</b> {data.challenge.entries === 1 ? "plan" : "plans"}</span></p>
     </div>
   );
 }
@@ -257,12 +261,12 @@ function WrapStage({ data }: { data: LiveView }) {
       <p className="proj__kicker">{data.session.title}</p>
       <h1 className="proj__title">You built a PK tool.</h1>
       <div className="proj-wrap__grid">
-        <div className="proj-stat"><b>{data.counts.joined}</b><span>people built one</span></div>
+        <div className="proj-stat"><b>{data.counts.built} of {data.counts.joined}</b><span>built the whole tool</span></div>
         {before.percent !== null && after.percent !== null && (
           <div className="proj-stat"><b>{before.percent}% → {after.percent}%</b><span>the quiz, before and after</span></div>
         )}
         {data.session.challenge_revealed && top.length > 0 && (
-          <div className="proj-stat"><b>{top.map((row) => row.name).join(", ")}</b><span>top of the challenge</span></div>
+          <div className="proj-stat proj-stat--names"><b>{top.map((row) => row.name).join(", ")}</b><span>top of the challenge</span></div>
         )}
       </div>
       <p className="proj-wrap__next">Download your notebook from your screen: it runs in Google Colab with your own functions in it.</p>
